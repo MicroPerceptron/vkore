@@ -20,12 +20,14 @@ part of it, so that a model served by Kore later has little to implement:
 Nothing else is sent: no sampling options, no token limit. The model needs no
 `/models` endpoint. Other fields a server adds are ignored.
 
-vKore's own local server ([inference.md](inference.md)) does not serve this yet:
-it refuses `stream` and `tools`. Whether a Kore guest is later reached through
-that server and a libkore-exported channel ([MIGRATION.md](../MIGRATION.md)) or
-at an address of its own is Kore's decision; the agent only needs a base address.
-Machines run with QEMU user networking and no port forwarding, so a server inside
-a guest is not reachable from the host today.
+vKore's own local server ([inference.md](inference.md)) speaks this subset too,
+so a model it serves is a valid endpoint. Today that is the host's own LFM3 on
+Core ML (`vkore serve --model`), not a guest. Whether a Kore guest is later
+reached through that server and a libkore-exported channel
+([MIGRATION.md](../MIGRATION.md)) or at an address of its own is Kore's
+decision; the agent only needs a base address. Machines run with QEMU user
+networking and no port forwarding, so a server inside a guest is not reachable
+from the host today.
 
 ## Configuration
 
@@ -42,7 +44,21 @@ is removed from error messages, never reaches the web page or a log, and is take
 out of the environment once read, so QEMU and other programs the app starts do
 not inherit it. It is not stored; set it again for each launch.
 
-A local model works too, which is also how the loop was first tested:
+A local model works too. On an Apple Silicon Mac, vKore can serve its own, with
+no other software (macOS 26; the weights are downloaded separately, see
+[`crates/vkore-lfm`](../crates/vkore-lfm/README.md)):
+
+```sh
+cargo run --release -p vkored --features lfm --bin vkore -- serve --model LFM3-1.7B-QAD-Q4_0.gguf
+```
+
+```sh
+VKORE_AGENT_BASE_URL=http://127.0.0.1:8080/v1 VKORE_AGENT_MODEL=lfm3-1.7b pnpm tauri dev
+```
+
+It reads 4096 tokens at most, tools and the console's output included, so a long
+session runs out of room and says so; and a reply can start several seconds late.
+Any other local server works as well, which is also how the loop was first tested:
 
 ```sh
 llama-server -m model.gguf --jinja --host 127.0.0.1 --port 8080 -c 16384

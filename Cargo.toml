@@ -2,6 +2,7 @@
 members = [
     "crates/vkore-addon-sdk",
     "crates/vkore-agent",
+    "crates/vkore-lfm",
     "crates/vkore-git-addon",
     "crates/vkore-gmail-addon",
     "crates/vkore-reference-addon",
@@ -18,7 +19,7 @@ members = [
 resolver = "3"
 
 [workspace.package]
-version = "0.12.0"
+version = "0.13.0"
 edition = "2024"
 license = "MPL-2.0"
 repository = "https://github.com/MicroPerceptron/vkore"
@@ -47,6 +48,10 @@ unsafe_op_in_unsafe_fn = "deny"
 # The native client software-rasterizes directly into the presentation buffer.
 # Keep that hot path optimized even for `cargo run` development launches.
 [profile.dev.package.vkore-ui]
+opt-level = 2
+
+# The model decodes tokens in a loop; unoptimized, a token takes seconds.
+[profile.dev.package.vkore-lfm]
 opt-level = 2
 
 # The generated QMP vocabulary is large; keep application debug information

@@ -64,6 +64,14 @@ enum Command {
     Serve {
         #[arg(long, default_value = "127.0.0.1:8080")]
         listen: std::net::SocketAddr,
+        /// Serve the LFM3 model in this GGUF file on this Mac's Core ML instead
+        #[cfg(all(feature = "lfm", target_os = "macos"))]
+        #[arg(long, value_name = "FILE")]
+        model: Option<std::path::PathBuf>,
+        /// Which processors Core ML may use for --model: gpu, or ane (the Neural Engine)
+        #[cfg(all(feature = "lfm", target_os = "macos"))]
+        #[arg(long, default_value = "gpu", value_parser = ["gpu", "ane"], requires = "model")]
+        processors: String,
     },
 }
 
@@ -390,11 +398,40 @@ fn run_cli(cli: Cli) -> Result<ExitCode, Failure> {
             Ok(ExitCode::SUCCESS)
         }
         Command::Volume(arguments) => volume(cli.state, arguments),
-        Command::Serve { listen } => {
+        Command::Serve {
+            listen,
+            #[cfg(all(feature = "lfm", target_os = "macos"))]
+            model,
+            #[cfg(all(feature = "lfm", target_os = "macos"))]
+            processors,
+        } => {
             let interrupted = Arc::new(AtomicBool::new(false));
             let signal = interrupted.clone();
             ctrlc::set_handler(move || signal.store(true, Ordering::Relaxed))
                 .map_err(|e| e.to_string())?;
+            #[cfg(all(feature = "lfm", target_os = "macos"))]
+            if let Some(path) = model {
+                use vkored::inference::lfm::{Compute, Lfm, Stage};
+                let compute = if processors == "ane" {
+                    Compute::NeuralEngine
+                } else {
+                    Compute::Gpu
+                };
+                eprintln!("Loading the model; this takes up to a minute.");
+                let backend = Lfm::start(path, compute, |stage| match stage {
+                    Stage::Loading { done, all } => eprint!("\rloading block {done}/{all}"),
+                    Stage::WarmingUp => eprint!("\rwarming up                 "),
+                })?;
+                eprintln!("\rready                       ");
+                let server = vkored::inference::Server::start(listen, Arc::new(backend))?;
+                println!("OpenAI-compatible API: http://{}/v1", server.address);
+                println!("Model: {}", vkored::inference::lfm::NAME);
+                while !interrupted.load(Ordering::Relaxed) {
+                    std::thread::sleep(Duration::from_millis(100));
+                }
+                drop(server);
+                return Ok(ExitCode::SUCCESS);
+            }
             let server =
                 vkored::inference::Server::start(listen, Arc::new(vkored::inference::Unavailable))?;
             println!("OpenAI-compatible API: http://{}/v1", server.address);

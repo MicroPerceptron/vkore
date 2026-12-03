@@ -10,6 +10,8 @@ description = "vKore's runtime: Kore machines and their volumes on a Linux or ma
 [features]
 browser-preview = ["dep:wasmtime", "dep:wasmtime-wasi"]
 gpu-canvas = ["dep:pollster", "dep:wasmtime", "dep:wasmtime-wasi", "dep:wgpu"]
+# Serve the LFM3 model on Core ML through the local API (macOS only).
+lfm = ["dep:vkore-lfm"]
 
 [dependencies]
 pollster = { version = "0.4", optional = true }
@@ -20,6 +22,9 @@ wasmparser = { version = "0.261", default-features = false, features = ["std", "
 serde.workspace = true
 serde_json.workspace = true
 vkore-vm = { path = "../vkore-vm" }
+vkore-lfm = { path = "../vkore-lfm", optional = true }
+# The trait a streamed reply implements; already part of the HTTP stack.
+futures-core = "0.3"
 # Reuse the workspace's TLS client; decode no compressed response bodies.
 ureq = { version = "2.12", default-features = false, features = ["native-tls"] }
 # The ureq native-tls feature requires an explicitly configured connector.

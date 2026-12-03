@@ -47,6 +47,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "aho-corasick"
+version = "1.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "allocator-api2"
 version = "0.2.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -725,9 +734,9 @@ dependencies = [
 
 [[package]]
 name = "cc"
-version = "1.4.4"
+version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0ad534f4357a5264cce5019c989cf66a4f0dc4e0d1b1d15f8aacec0ff7360273"
+checksum = "95e45cf2980b2d467be49a9ed942c9179b701063a7ca3d037de7ee9bd67f8d66"
 dependencies = [
  "find-msvc-tools",
  "jobserver",
@@ -1527,15 +1536,25 @@ dependencies = [
 
 [[package]]
 name = "find-msvc-tools"
-version = "0.1.11"
+version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d45db016d36b838f563236e9193d0ee6ce38f3f68b6c94e914b4929c96bbb890"
+checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 
 [[package]]
 name = "fixedbitset"
 version = "0.5.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d674e81391d1e1ab681a28d99df07927c6d4aa5b027d7da16ba32d1d21ecd99"
+
+[[package]]
+name = "flatbuffers"
+version = "25.2.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1045398c1bfd89168b5fd3f1fc11f6e70b34f6f66300c87d44d3de849463abf1"
+dependencies = [
+ "bitflags 2.13.1",
+ "rustc_version",
+]
 
 [[package]]
 name = "flate2"
@@ -4087,6 +4106,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "regex"
+version = "1.13.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857"
+dependencies = [
+ "aho-corasick",
+ "memchr",
+ "regex-automata",
+ "regex-syntax",
+]
+
+[[package]]
+name = "regex-automata"
+version = "0.4.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158"
+dependencies = [
+ "aho-corasick",
+ "memchr",
+ "regex-syntax",
+]
+
+[[package]]
+name = "regex-syntax"
+version = "0.8.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+
+[[package]]
 name = "renderdoc-sys"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5096,8 +5144,51 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
+name = "virtio-accel-core"
+version = "0.5.0"
+source = "git+https://github.com/MicroPerceptron/virtio-accel.git?rev=74a9304c483024717ea5d14bfb938355cd88b313#74a9304c483024717ea5d14bfb938355cd88b313"
+dependencies = [
+ "bitflags 2.13.1",
+ "virtio-accel-transport",
+]
+
+[[package]]
+name = "virtio-accel-coreml"
+version = "0.5.0"
+source = "git+https://github.com/MicroPerceptron/virtio-accel.git?rev=74a9304c483024717ea5d14bfb938355cd88b313#74a9304c483024717ea5d14bfb938355cd88b313"
+dependencies = [
+ "cc",
+ "half",
+ "virtio-accel-core",
+ "virtio-accel-tosa",
+]
+
+[[package]]
+name = "virtio-accel-tosa"
+version = "0.5.0"
+source = "git+https://github.com/MicroPerceptron/virtio-accel.git?rev=74a9304c483024717ea5d14bfb938355cd88b313#74a9304c483024717ea5d14bfb938355cd88b313"
+dependencies = [
+ "flatbuffers",
+ "virtio-accel-core",
+]
+
+[[package]]
+name = "virtio-accel-tosa-build"
+version = "0.5.0"
+source = "git+https://github.com/MicroPerceptron/virtio-accel.git?rev=74a9304c483024717ea5d14bfb938355cd88b313#74a9304c483024717ea5d14bfb938355cd88b313"
+dependencies = [
+ "flatbuffers",
+ "virtio-accel-tosa",
+]
+
+[[package]]
+name = "virtio-accel-transport"
+version = "0.5.0"
+source = "git+https://github.com/MicroPerceptron/virtio-accel.git?rev=74a9304c483024717ea5d14bfb938355cd88b313#74a9304c483024717ea5d14bfb938355cd88b313"
+
+[[package]]
 name = "vkore-addon-sdk"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "blake3",
  "serde",
@@ -5107,7 +5198,7 @@ dependencies = [
 
 [[package]]
 name = "vkore-agent"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "blake3",
  "getrandom 0.3.4",
@@ -5123,7 +5214,7 @@ dependencies = [
 
 [[package]]
 name = "vkore-devices"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "libloading",
  "objc2 0.6.5",
@@ -5138,7 +5229,7 @@ dependencies = [
 
 [[package]]
 name = "vkore-git-addon"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "blake3",
  "serde_json",
@@ -5148,7 +5239,7 @@ dependencies = [
 
 [[package]]
 name = "vkore-gmail-addon"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "base64",
  "blake3",
@@ -5160,8 +5251,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "vkore-lfm"
+version = "0.13.0"
+dependencies = [
+ "half",
+ "regex",
+ "virtio-accel-core",
+ "virtio-accel-coreml",
+ "virtio-accel-tosa",
+ "virtio-accel-tosa-build",
+]
+
+[[package]]
 name = "vkore-packages"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "blake3",
  "ed25519-dalek",
@@ -5176,7 +5279,7 @@ dependencies = [
 
 [[package]]
 name = "vkore-policy"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "blake3",
  "serde",
@@ -5187,7 +5290,7 @@ dependencies = [
 
 [[package]]
 name = "vkore-reference-addon"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "blake3",
  "serde_json",
@@ -5197,7 +5300,7 @@ dependencies = [
 
 [[package]]
 name = "vkore-servo-wire"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "cc",
  "objc2-app-kit 0.3.2",
@@ -5217,7 +5320,7 @@ dependencies = [
 
 [[package]]
 name = "vkore-ui"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "axcomp",
  "axgfx",
@@ -5246,7 +5349,7 @@ dependencies = [
 
 [[package]]
 name = "vkore-vm"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "ctrlc",
  "kvm-bindings",
@@ -5266,7 +5369,7 @@ dependencies = [
 
 [[package]]
 name = "vkore-volume"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "blake3",
  "cap-fs-ext",
@@ -5281,13 +5384,14 @@ dependencies = [
 
 [[package]]
 name = "vkored"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "apple-native-keyring-store",
  "axum",
  "blake3",
  "clap",
  "ctrlc",
+ "futures-core",
  "hyper",
  "hyper-util",
  "keyring-core",
@@ -5302,6 +5406,7 @@ dependencies = [
  "tower",
  "ureq",
  "url",
+ "vkore-lfm",
  "vkore-vm",
  "vkore-volume",
  "vt100",

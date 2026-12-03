@@ -126,3 +126,31 @@ fn a_real_model_operates_a_pretend_machine() {
     let answer = &session.history().last().unwrap().content;
     assert!(answer.contains("0.40.0"), "{answer}");
 }
+
+#[test]
+fn a_greeting_is_answered_in_words_and_changes_nothing() {
+    if std::env::var("VKORE_AGENT_LIVE").as_deref() != Ok("1") {
+        eprintln!("skipped: set VKORE_AGENT_LIVE=1 to run against a real endpoint");
+        return;
+    }
+    let directory = tempfile::tempdir().unwrap();
+    let gate = Gate::open(directory.path(), "pretend", |_| Approval::Ask).unwrap();
+    let mut session = Session::new(
+        HttpModel::new(Endpoint::from_env().expect("the endpoint variables")).unwrap(),
+        Pretend::default(),
+        gate,
+        "pretend",
+    );
+    let mut ui = Approver::default();
+    let ended = session.prompt("hi", &mut ui, &AtomicBool::new(false));
+    assert_eq!(ended, Ended::Finished);
+    // A look at the machine is free and harmless, as a small model may take one;
+    // a change is never what a greeting asks for.
+    let changes = ["type_console", "start_machine", "stop_machine"];
+    assert!(
+        ui.proposed.iter().all(|op| !changes.contains(&op.as_str())),
+        "it reached for {:?}",
+        ui.proposed
+    );
+    assert!(!session.history().last().unwrap().content.trim().is_empty());
+}

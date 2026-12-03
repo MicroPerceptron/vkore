@@ -11,6 +11,10 @@ Not for release: it needs Core ML backend changes that are not in a
 `ft/coreml-packed-model-blocks`, which carries them. It is a member of the
 workspace, but `vkored` builds it only with `--features lfm`.
 
+On macOS it builds only with the macOS 26 SDK. With an older one, add
+`--exclude vkore-lfm` to workspace-wide Cargo commands; the public backend check
+does this itself, so the macOS 15 runner does not check this crate.
+
 ## Run it
 
 Download `LFM3-1.7B-QAD-Q4_0.gguf` (1,049,615,680 bytes, SHA-256

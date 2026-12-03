@@ -11,31 +11,58 @@ always reflects the actual listener. The API never starts automatically.
 it does not use the desktop preference. Non-loopback bindings are refused. Ctrl-C or closing the desktop stops the listener and its requests.
 If another instance owns the port, startup reports that error.
 
-**This pass does not serve model inference yet.** The current production
-backend advertises no models and valid chat requests return HTTP 503 with
-`error.code = "backend_unavailable"`. Booting an ISO is not evidence that a
-model is loaded or that an inference channel exists. This work makes no new
-performance or SR-IOV validation claim.
+**Guest inference is not served yet.** The default backend advertises no models
+and valid chat requests return HTTP 503 with `error.code = "backend_unavailable"`.
+Booting an ISO is not evidence that a model is loaded or that an inference
+channel exists. This work makes no new performance or SR-IOV validation claim.
+
+**A model on this Mac can be served instead**, on macOS 26 with an Apple GPU or
+Neural Engine, in a build with `--features lfm`:
+
+```sh
+vkore serve --model LFM3-1.7B-QAD-Q4_0.gguf [--processors gpu|ane]
+```
+
+It loads and warms up the model first, which takes about a minute, then serves
+it as `lfm3-1.7b` through the same API ([`crates/vkore-lfm`](../crates/vkore-lfm/README.md)
+has the file, its licence and what is slow). It decodes greedily, so a request
+with a `temperature` other than 0, or a `top_p` below 1, is refused. It answers
+one request at a time (one more may wait; others get `model_busy`) and reads at
+most 4096 tokens of conversation, tools included; a longer one gets
+`context_length_exceeded`. This is the host's own model, not a guest's, and is
+no evidence about the Kore channel.
 
 ## Supported HTTP surface
 
 - `GET /v1/models`: OpenAI list envelope containing backend-advertised model IDs.
   With the disconnected backend, this is `{"object":"list","data":[]}`.
-- `POST /v1/chat/completions`: text messages with `system`, `developer`, `user`
-  or `assistant` roles; `model`; optional `temperature` (0–2), `top_p` (0–1),
-  `max_tokens` or `max_completion_tokens` (1–32768), `n: 1`, `stream: false`.
-  A connected backend supplies the assistant text, finish reason and measured
-  token counts; vKore supplies the completion envelope, ID and timestamp.
+- `POST /v1/chat/completions`: text messages with `system`, `developer`, `user`,
+  `assistant` or `tool` roles; `model`; optional `temperature` (0–2), `top_p`
+  (0–1), `max_tokens` or `max_completion_tokens` (1–32768), `n: 1`, and
+  `stream`. A connected backend supplies the assistant text, calls, finish reason
+  and measured token counts; vKore supplies the completion envelope, ID and
+  timestamp.
+  - `tools`: up to 64 function tools (a name of letters, digits, `_` and `-`, an
+    optional description, an object schema). An assistant message may carry up to
+    16 `tool_calls` (`arguments` a JSON object as text), and a `tool` message
+    names the call it answers with `tool_call_id`. A reply that calls functions
+    has `finish_reason: "tool_calls"` and, without words, `content: null`.
+  - `stream: true` answers as `text/event-stream`: a first chunk with the role,
+    `delta.content` pieces as they are made, one `delta.tool_calls` chunk (each
+    call whole, with `index`, `id`, `name` and `arguments`), a chunk with the
+    `finish_reason`, then `data: [DONE]`. A failure after the stream has begun is
+    sent as one `{"error": ...}` event before `[DONE]`. A client that closes the
+    connection stops the work behind it.
 - Errors use `{"error":{"message":...,"type":...,"param":null,"code":...}}`.
   Unknown models return 404 once a backend is available. Unknown fields and
   unsupported options are refused explicitly. Malformed JSON and oversized
   bodies return client errors in the same envelope.
 
 This is a limited Chat Completions surface, not full OpenAI API compatibility.
-Streaming, tool calls, structured output, multimodal messages, legacy
-completions, embeddings and the Responses API are not implemented. No chat
-history or agent workflow is required. Select non-streaming text chat in clients
-when connecting this first pass.
+`tool_choice`, parallel-call options, structured output, multimodal messages,
+usage in streams, legacy completions, embeddings and the Responses API are not
+implemented, and unknown fields are refused. The operator agent
+([agent.md](agent.md)) speaks exactly this subset.
 
 ```sh
 curl http://127.0.0.1:8080/v1/models
@@ -47,9 +74,10 @@ curl http://127.0.0.1:8080/v1/chat/completions \
 ## Ownership and bounds
 
 `vkored::inference::Backend` is the host provider interface. It lists currently
-usable models and accepts typed requests asynchronously. Its future must honor
-all accepted options, avoid blocking the HTTP runtime, and cancel/reclaim guest
-work when dropped. A timeout or lost response must never cause replay. The HTTP
+usable models and accepts typed requests asynchronously, with a channel for the
+words of a streamed reply (unbounded, so the provider's own reply limit bounds
+it). Its future must honor all accepted options, avoid blocking the HTTP runtime,
+and cancel/reclaim guest work when dropped. A timeout or lost response must never cause replay. The HTTP
 adapter knows nothing about guest channels, console inference, VM management or
 DagFS. A future implementation consumes Kore-owned exports through libkore;
 this pass changes neither Kore nor libkore and invents no guest wire format.

@@ -3,6 +3,15 @@
 Release versions follow [Semantic Versioning](https://semver.org/).
 See [the versioning policy](docs/versioning.md) for contribution and release checks.
 
+## [0.13.0] - 2026-12-01
+
+### Added
+- The local OpenAI-compatible API streams (`stream: true`, as server-sent events) and carries function tools: a request may offer `tools` and send `tool` messages and an assistant's `tool_calls`, and a reply may make calls (`finish_reason: "tool_calls"`). This is the subset the operator agent speaks, so the agent can use it as its endpoint. A client that goes away stops the work behind its request.
+- `vkore-lfm`, an experimental LFM3-1.7B on Core ML through virtio-accel, and `vkore serve --model FILE [--processors gpu|ane]` (built with `--features lfm` on macOS 26) to serve it from that API as `lfm3-1.7b`. It answers greedily, one request at a time, within a 4096-token context, and keeps what it has read between requests that continue one conversation. The weights are not shipped; see `crates/vkore-lfm/README.md` for the file, its licence and what is known to be slow. It builds against a virtio-accel branch that is not yet released.
+
+### Breaking
+- `vkored::inference::Backend::complete` takes the channel a streamed reply's words go to, `Completion` carries the calls the model made, and `Message` and `ChatRequest` gain tool fields. Implementations and struct literals must be updated.
+
 ## [0.12.0] - 2026-11-27
 
 ### Added

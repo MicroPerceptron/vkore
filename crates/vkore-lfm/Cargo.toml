@@ -1,0 +1,24 @@
+# Experimental: it needs Core ML backend changes that are on a virtio-accel
+# branch and not yet in a release. The revisions below pin them.
+
+[package]
+name = "vkore-lfm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "LFM3 as tensor graphs for virtio-accel backends."
+
+[dependencies]
+half = "2"
+regex = { version = "1", default-features = false, features = ["std", "unicode"] }
+virtio-accel-core = { git = "https://github.com/MicroPerceptron/virtio-accel.git", rev = "74a9304c483024717ea5d14bfb938355cd88b313" }
+virtio-accel-tosa = { git = "https://github.com/MicroPerceptron/virtio-accel.git", rev = "74a9304c483024717ea5d14bfb938355cd88b313" }
+virtio-accel-tosa-build = { git = "https://github.com/MicroPerceptron/virtio-accel.git", rev = "74a9304c483024717ea5d14bfb938355cd88b313" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+virtio-accel-coreml = { git = "https://github.com/MicroPerceptron/virtio-accel.git", rev = "74a9304c483024717ea5d14bfb938355cd88b313" }
+
+[lints.rust]
+unsafe_code = "forbid"

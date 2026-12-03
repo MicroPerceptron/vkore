@@ -18,7 +18,9 @@ def main():
     parser.add_argument("command", choices=("clippy", "test"))
     args = parser.parse_args()
     root = pathlib.Path(__file__).resolve().parents[1]
-    members = ["vkore-devices", "vkore-vm", "vkore-volume", "vkored"]
+    # Every path dependency of a member is listed too, optional ones included:
+    # Cargo loads its manifest whether or not the feature is on.
+    members = ["vkore-devices", "vkore-lfm", "vkore-vm", "vkore-volume", "vkored"]
     source = (root / "Cargo.toml").read_text()
     shared = source[source.index("[workspace.package]"):source.index('[patch.')]
     profiles = source[source.index("[workspace.lints.rust]"):].replace('[profile.dev.package.vkore-ui]\nopt-level = 2\n', "")
